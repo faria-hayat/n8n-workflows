@@ -1,0 +1,94 @@
+{
+  "name": "trigger nodes",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "284b5300-eb38-4d97-ac05-7437bf75fff3",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e33ca454-3eb9-419f-a9a3-ca19d74ba7d3",
+              "name": "message",
+              "type": "string",
+              "value": "Hello from the trigger nodes practice workflow"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a17e69db-06d9-4c19-8fad-b1e421524bfa",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 60
+            }
+          ]
+        }
+      },
+      "id": "e5d0b5ac-933f-41bf-9fec-5c65af99276d",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "trigger-practice",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a92c16c2-6f21-4b3e-b029-8e1bd4df2d24",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        480
+      ],
+      "webhookId": "92da31f5-fe92-41ab-b856-68747c372dba"
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

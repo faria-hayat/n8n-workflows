@@ -1,0 +1,144 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "invoice parser",
+        "formDescription": "upload an invoice to pass the information into the CRM",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Invoice",
+              "fieldType": "file",
+              "acceptFileTypes": "",
+              "multipleFiles": false,
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {
+          "respondWhen": "formIsSubmitted"
+        }
+      },
+      "id": "da397e63-aa96-4326-901a-699e2abc5987",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "10cba786-fa7d-40bf-9368-5e89e36f69a5"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Invoice"
+      },
+      "id": "265ce10c-21df-497a-a734-66ae49dd9edc",
+      "name": "Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "schemaType": "fromAttributeDescription",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "invoice number",
+              "type": "string",
+              "description": "The invoice number, e.g. ZTB003. Keep it as text, not a number.",
+              "required": true
+            },
+            {
+              "name": "sender number",
+              "type": "string",
+              "description": "The sender's phone or contact number.",
+              "required": true
+            },
+            {
+              "name": "sender name",
+              "type": "string",
+              "description": "The name of the company or person who sent the invoice.",
+              "required": true
+            },
+            {
+              "name": "sender email",
+              "type": "string",
+              "description": "The sender's email address.",
+              "required": true
+            },
+            {
+              "name": "sender address",
+              "type": "string",
+              "description": "The sender's postal address.",
+              "required": true
+            },
+            {
+              "name": "total amount",
+              "type": "string",
+              "description": "The total amount payable on the invoice.",
+              "required": true
+            },
+            {
+              "name": "invoice date",
+              "type": "date",
+              "description": "The date the invoice was issued.",
+              "required": true
+            },
+            {
+              "name": "due date",
+              "type": "date",
+              "description": "The date by which the invoice must be paid.",
+              "required": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9700ac07-c6f2-42be-a819-3edbd24c7f54",
+      "name": "Information Extractor",
+      "type": "n8n-nodes-base.informationExtractor",
+      "typeVersion": 1,
+      "position": [
+        560,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

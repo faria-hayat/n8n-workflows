@@ -1,0 +1,202 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dental-leads",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "84618415-fc81-4138-8748-3fe3e1af227c",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "4db819e0-6dfc-4a77-aff4-8d5434296ae5"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4507cd01-9784-4489-800d-fca578975f4e",
+              "name": "Name",
+              "type": "string",
+              "value": "={{ $json.body.Name }}"
+            },
+            {
+              "id": "0fa1bb6c-b763-4c15-aa5b-26d8c4f0817b",
+              "name": "Email",
+              "type": "string",
+              "value": "={{ $json.body.Email }}"
+            },
+            {
+              "id": "5db2c583-d71a-465e-b923-6db1b29ef324",
+              "name": "Phone",
+              "type": "string",
+              "value": "={{ $json.body.Phone }}"
+            },
+            {
+              "id": "0e341bd3-bc7e-4fac-832d-cf5fccdfe465",
+              "name": "Treatments",
+              "type": "string",
+              "value": "={{ $json.body.Treatments }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6fef66a6-f214-4bc2-8602-bc52fef31633",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const results = [];\nfor (const item of $input.all()) {\n  const d = item.json.body || item.json;\n  const email = d.Email || d.email || '';\n  const phone = String(d.Phone || d.phone || '');\n  const validEmail = /.+@.+\\..+/.test(email);\n  const validPhone = phone.replace(/\\D/g, '').length >= 10;\n  results.push({ json: {\n    Name: d.Name || d.name || '',\n    Email: email,\n    Phone: phone,\n    Treatments: d.Treatments || d.treatments || '',\n    'genuine leads status': (validEmail && validPhone) ? 'Genuine' : 'Not Genuine'\n  }});\n}\nreturn results;"
+      },
+      "id": "7f09ed4c-bbf3-4c16-980c-4a4f594edd43",
+      "name": "Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1tAnqKSoyXVBrdW5aDK3TlkNAkM85_bp6E4fyCd4sAz8",
+          "mode": "url",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tAnqKSoyXVBrdW5aDK3TlkNAkM85_bp6E4fyCd4sAz8",
+          "cachedResultName": "dental checkup n8n leads"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.Name }}",
+            "Email": "={{ $json.Email }}",
+            "Phone Numers": "={{ $json.Phone }}",
+            "Treatments": "={{ $json.Treatments }}",
+            "genuine leads status": "={{ $json['genuine leads status'] }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "c1876496-03ef-4330-9b65-9d85c4eff177",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        840,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2": {
+          "id": "c9c2ef92-7399-445f-98a6-8f73cbd8ddac",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "subject": "Welcome to Dental buzz",
+        "emailType": "text",
+        "message": "=Hi {{ $json.Name }}, thanks for booking your dental checkup with us.",
+        "sendTo": "={{ $json.Email }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "0c223ec9-31c8-4c67-a9b7-c57f15c145a4",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0d7be45e-01c6-4a30-a475-612b2e804359",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

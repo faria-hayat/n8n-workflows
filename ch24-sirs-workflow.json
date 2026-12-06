@@ -1,0 +1,385 @@
+{
+  "name": "gmail auto reply mails",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "labelIds": [
+            "customer support"
+          ],
+          "readStatus": "unread and read"
+        },
+        "simplifyOutput": false,
+        "options": {
+          "maxResults": 5
+        }
+      },
+      "id": "b4741969-b4b6-43ed-a763-d64134597434",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0d7be45e-01c6-4a30-a475-612b2e804359",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {}
+      },
+      "id": "eaef379d-e5f9-40f6-a6b4-434df7296e2d",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "gemini-3-flash-preview"
+        },
+        "options": {}
+      },
+      "id": "c6393af5-42e2-4399-8863-195b9219de68",
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        280,
+        220
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "cbf82c79-24e0-4205-9b0d-255189f51e57",
+          "name": "Google Gemini (PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "course-faq",
+          "mode": "list",
+          "cachedResultName": "course-faq"
+        },
+        "toolDescription": "Search the course FAQ knowledge base to answer questions about the AI Automation course.",
+        "options": {}
+      },
+      "id": "0ea2449b-e0e3-4ce5-a247-a0d1c39066db",
+      "name": "Pinecone Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1,
+      "position": [
+        560,
+        0
+      ],
+      "credentials": {
+        "pineconeApi": {
+          "id": "da7d8dfc-da37-45be-9189-f0cec3ea3111",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "models/gemini-embedding-001",
+          "mode": "list",
+          "cachedResultName": "gemini-embedding-001"
+        },
+        "options": {}
+      },
+      "id": "216ac2a2-509f-4bd1-8f00-aafea728ea78",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        840,
+        0
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "cbf82c79-24e0-4205-9b0d-255189f51e57",
+          "name": "Google Gemini (PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "message": "={{ $json.output }}",
+        "options": {
+          "appendAttribution": false,
+          "sendTo": "sender"
+        }
+      },
+      "id": "5940767b-5df3-46ee-861a-6ca9d671697c",
+      "name": "Reply to a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        240
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0d7be45e-01c6-4a30-a475-612b2e804359",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Add course FAQ",
+        "formDescription": "Add a document to the course FAQ knowledge base",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Document",
+              "fieldType": "file",
+              "acceptFileTypes": "",
+              "multipleFiles": false,
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {
+          "respondWhen": "formIsSubmitted"
+        }
+      },
+      "id": "a87ee4f2-032b-484d-a7aa-fa9664616e39",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        480
+      ],
+      "disabled": true,
+      "webhookId": "773a2f5a-f619-468a-b552-230f6bc2b4dc"
+    },
+    {
+      "parameters": {
+        "mode": "loadAll",
+        "type": "binary",
+        "options": {}
+      },
+      "id": "f4d57337-94d5-44c8-9f9c-ff3605f51da6",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        280,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "course-faq",
+          "mode": "list",
+          "cachedResultName": "course-faq"
+        },
+        "options": {}
+      },
+      "id": "1974dda4-87db-4ed9-ad1a-0096fb694d98",
+      "name": "Pinecone Vector Store1",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1,
+      "position": [
+        560,
+        480
+      ],
+      "credentials": {
+        "pineconeApi": {
+          "id": "da7d8dfc-da37-45be-9189-f0cec3ea3111",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "models/gemini-embedding-001",
+          "mode": "list",
+          "cachedResultName": "gemini-embedding-001"
+        },
+        "options": {}
+      },
+      "id": "6e5afa6e-049f-408b-8e7e-fab9def41046",
+      "name": "Embeddings Google Gemini1",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        840,
+        480
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "cbf82c79-24e0-4205-9b0d-255189f51e57",
+          "name": "Google Gemini (PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.pinecone.io/indexes",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "pineconeApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pinecone-API-Version",
+              "value": "2026-04"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": \"course-faq\",\n  \"dimension\": 3072,\n  \"metric\": \"cosine\",\n  \"spec\": { \"serverless\": { \"cloud\": \"aws\", \"region\": \"us-east-1\" } }\n}",
+        "options": {}
+      },
+      "id": "d5876f32-28df-47fc-9331-be828910ece9",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        720
+      ],
+      "credentials": {
+        "pineconeApi": {
+          "id": "da7d8dfc-da37-45be-9189-f0cec3ea3111",
+          "name": "Pinecone account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

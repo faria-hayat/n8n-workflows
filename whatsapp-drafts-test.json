@@ -1,0 +1,155 @@
+{
+  "name": "whatsapp draft test",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "9a0e2295-4037-4931-b377-fcb40b13f0ee",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "1h0rMXRVVyD9xslR4CMtS8svGZArMmFq4UWRvsDhUzY0",
+          "mode": "url",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h0rMXRVVyD9xslR4CMtS8svGZArMmFq4UWRvsDhUzY0",
+          "cachedResultName": "n8n Day 3 - WhatsApp Drafts"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "list",
+          "cachedResultName": "Leads"
+        },
+        "options": {}
+      },
+      "id": "703a830f-895f-4691-81f6-5c9d9e96752d",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        280,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2": {
+          "id": "c9c2ef92-7399-445f-98a6-8f73cbd8ddac",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fa38ecee-78dd-4844-8382-3b147540ca0f",
+              "name": "message",
+              "type": "string",
+              "value": "=Hello {{ $json.Name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9a8affde-c755-41ac-857b-8b4fe9cf2e66",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1h0rMXRVVyD9xslR4CMtS8svGZArMmFq4UWRvsDhUzY0",
+          "mode": "url",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h0rMXRVVyD9xslR4CMtS8svGZArMmFq4UWRvsDhUzY0",
+          "cachedResultName": "n8n Day 3 - WhatsApp Drafts"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Drafts",
+          "mode": "list",
+          "cachedResultName": "Drafts"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "message": "={{ $json.message }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "78696147-d364-4229-ae42-b39863c98b9c",
+      "name": "Append row in sheet1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        840,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2": {
+          "id": "c9c2ef92-7399-445f-98a6-8f73cbd8ddac",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

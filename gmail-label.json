@@ -1,0 +1,155 @@
+{
+  "name": "gmail label",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simplifyOutput": true,
+        "options": {}
+      },
+      "id": "32d75835-41db-4810-b59e-a2ad939858c4",
+      "name": "On message received",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0d7be45e-01c6-4a30-a475-612b2e804359",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "categories": {
+          "categories": [
+            {
+              "category": "Lead",
+              "description": "A new person asking about services, prices or working together."
+            },
+            {
+              "category": "Client",
+              "description": "An existing client writing about ongoing work."
+            },
+            {
+              "category": "Invoice",
+              "description": "A message about an invoice, payment or billing."
+            }
+          ]
+        },
+        "textToClassify": "=Subject: {{ $json.subject }}\nSnippet: {{ $json.snippet }}",
+        "options": {}
+      },
+      "id": "c0215853-3e1a-4d60-a6be-cd736c374486",
+      "name": "Text Classifier",
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1,
+      "position": [
+        280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "gemini-3-flash-preview"
+        },
+        "options": {}
+      },
+      "id": "429b9b62-7d10-463b-afb0-ccec9df9fde6",
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        280,
+        220
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "cbf82c79-24e0-4205-9b0d-255189f51e57",
+          "name": "Google Gemini (PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "reply",
+        "messageId": "={{ $json.id }}",
+        "message": "Hi, thanks for reaching out about your website. I saw your note and I'd love to learn more about your clinic in Dubai. Can we have a quick call this week?",
+        "options": {
+          "appendAttribution": false,
+          "sendTo": "sender"
+        }
+      },
+      "id": "da6bdcbe-df42-4d90-879f-d639e8552b88",
+      "name": "Reply to a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        -120
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0d7be45e-01c6-4a30-a475-612b2e804359",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "On message received": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        []
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

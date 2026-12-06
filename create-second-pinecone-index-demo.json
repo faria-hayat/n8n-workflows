@@ -1,0 +1,70 @@
+{
+  "name": "Create Second Pinecone Index - Demo",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2c19ab37-3516-4ebc-bdf6-db435009407c",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.pinecone.io/indexes",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "pineconeApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pinecone-API-Version",
+              "value": "2026-04"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": \"demo-second-index\",\n  \"dimension\": 3072,\n  \"metric\": \"cosine\",\n  \"spec\": { \"serverless\": { \"cloud\": \"aws\", \"region\": \"us-east-1\" } }\n}",
+        "options": {}
+      },
+      "id": "30103972-85d7-412c-8e8c-848586734528",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        0
+      ],
+      "credentials": {
+        "pineconeApi": {
+          "id": "da7d8dfc-da37-45be-9189-f0cec3ea3111",
+          "name": "Pinecone account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
